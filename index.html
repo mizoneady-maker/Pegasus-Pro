@@ -80,7 +80,7 @@ body{background:#070b14;color:#fff;min-height:100vh;padding:12px;padding-bottom:
     <input id="pw" type="password" placeholder="Password..." style="width:100%;padding:13px;border-radius:10px;border:1px solid #333;background:#000;color:white;text-align:center;font-size:16px;outline:none;">
     <button onclick="cek()" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:10px;background:#00d4ff;color:black;font-weight:bold;font-size:16px;cursor:pointer;">BUKA AKSES ??</button>
     <p id="salah" style="color:#ff4444;font-size:13px;display:none;margin-top:10px;">Password Salah! Hubungi Admin</p>
-    <p style="color:#555;font-size:11px;margin-top:15px;">© PEGASUS - Akses Terbatas</p>
+    <p style="color:#555;font-size:11px;margin-top:15px;">Â© PEGASUS - Akses Terbatas</p>
   </div>
 </div>
 <script>
@@ -99,15 +99,15 @@ document.getElementById('pw').addEventListener('keypress', function(e){ if(e.key
   <img src="banner.jpg" alt="PEGASUS FUSION AI PRO" onerror="this.style.display='none';document.getElementById('fallbackBanner').style.display='block'">
   <div class="banner-fallback" id="fallbackBanner">
     <h1>PEGASUS <span>FUSION AI PRO</span></h1>
-    <p style="font-size:11px;letter-spacing:2px;color:#e5e7eb;margin-top:6px">XAUUSD • FOREX • BTC • ETH • REAL PRICE SIGNAL</p>
+    <p style="font-size:11px;letter-spacing:2px;color:#e5e7eb;margin-top:6px">XAUUSD â€¢ FOREX â€¢ BTC â€¢ ETH â€¢ REAL PRICE SIGNAL</p>
     <p style="font-size:10px;color:#aaa;margin-top:6px">Upload banner.jpg biar logo asli muncul</p>
   </div>
 </div>
 
 <div class="card">
   <div class="top-info">
-    <div class="pair-name"><span id="pairLabel">XAUUSD</span> <span>• <span id="tfLabel">M30</span></span></div>
-    <div class="price-big"><span id="livePrice">3654.00</span><small><span class="live-dot"></span><span id="priceSource">REAL TIME • BINANCE</span></small></div>
+    <div class="pair-name"><span id="pairLabel">XAUUSD</span> <span>â€¢ <span id="tfLabel">M30</span></span></div>
+    <div class="price-big"><span id="livePrice">3654.00</span><small><span class="live-dot"></span><span id="priceSource">REAL TIME â€¢ BINANCE</span></small></div>
   </div>
 
   <!-- PAIR SESUAI BANNER LU: XAUUSD FOREX BTC ETH -->
@@ -144,11 +144,11 @@ document.getElementById('pw').addEventListener('keypress', function(e){ if(e.key
   </div>
 
   <div class="tp-grid">
-    <div class="tp"><label>TP1 • SECURE</label><b id="tp1">----.--</b><small id="tp1pip">-</small></div>
-    <div class="tp"><label>TP2 • MAIN</label><b id="tp2">----.--</b><small id="tp2pip">-</small></div>
-    <div class="tp"><label>TP3 • RUNNER</label><b id="tp3">----.--</b><small id="tp3pip">-</small></div>
+    <div class="tp"><label>TP1 â€¢ SECURE</label><b id="tp1">----.--</b><small id="tp1pip">-</small></div>
+    <div class="tp"><label>TP2 â€¢ MAIN</label><b id="tp2">----.--</b><small id="tp2pip">-</small></div>
+    <div class="tp"><label>TP3 â€¢ RUNNER</label><b id="tp3">----.--</b><small id="tp3pip">-</small></div>
   </div>
-  <div class="sl-box"><span style="font-size:11px;color:#aaa">STOP LOSS • INVALIDATION</span><br><b id="slText">----.--</b> <span id="slPip"></span></div>
+  <div class="sl-box"><span style="font-size:11px;color:#aaa">STOP LOSS â€¢ INVALIDATION</span><br><b id="slText">----.--</b> <span id="slPip"></span></div>
 
   <div class="ind-grid">
     <div class="ind"><span>MA 7</span><b id="maText">-</b></div>
@@ -156,7 +156,7 @@ document.getElementById('pw').addEventListener('keypress', function(e){ if(e.key
     <div class="ind"><span>ATR</span><b id="atrText">-</b></div>
     <div class="ind"><span>S / R</span><b id="srText">-</b></div>
   </div>
-  <div class="lock-list" id="lockList">?? M15: READY • ?? M30: READY • ?? H1: READY • ?? H4: READY</div>
+  <div class="lock-list" id="lockList">?? M15: READY â€¢ ?? M30: READY â€¢ ?? H1: READY â€¢ ?? H4: READY</div>
 </div>
 
 <div class="card">
@@ -167,7 +167,7 @@ document.getElementById('pw').addEventListener('keypress', function(e){ if(e.key
     <b id="lockTimeText">30:00</b>
     <small id="lockTFText">XAUUSD M30</small>
   </div>
-  <div class="footer"><b>PEGASUS FUSION AI PRO</b><br>ATURAN: A+ GAS • A SANTAI • B / C = WAIT, JANGAN IKUT<br>Lock per TF, TF lain tetep jalan. TP selalu urut.</div>
+  <div class="footer"><b>PEGASUS FUSION AI PRO</b><br>ATURAN: A+ GAS â€¢ A SANTAI â€¢ B / C = WAIT, JANGAN IKUT<br>Lock per TF, TF lain tetep jalan. TP selalu urut.</div>
 </div>
 
 <script>
@@ -202,7 +202,7 @@ async function fetchRealPrice(){
     }catch(e){}
     let d = pairData[currentPair];
     document.getElementById('livePrice').innerText = d.price.toFixed(d.dec);
-    document.getElementById('priceSource').innerText = "REAL TIME • BINANCE • " + new Date().toLocaleTimeString('id-ID');
+    document.getElementById('priceSource').innerText = "REAL TIME â€¢ BINANCE â€¢ " + new Date().toLocaleTimeString('id-ID');
   }catch(e){
     let d = pairData[currentPair];
     document.getElementById('livePrice').innerText = d.price.toFixed(d.dec);
@@ -221,7 +221,7 @@ function updateLockUI(){
   let html="";
   ["M15","M30","H1","H4"].forEach(tf=>{
     let k=currentPair+"_"+tf, left=locks[k]||0;
-    if(left>0){ let m=Math.floor(left/60), s=left%60; html+=`?? ${tf}: ${m}:${s.toString().padStart(2,'0')} • `; } else html+=`?? ${tf}: READY • `;
+    if(left>0){ let m=Math.floor(left/60), s=left%60; html+=`?? ${tf}: ${m}:${s.toString().padStart(2,'0')} â€¢ `; } else html+=`?? ${tf}: READY â€¢ `;
   });
   document.getElementById('lockList').innerText=html+" (Pair: "+currentPair+")";
   let btn=document.getElementById('btnGen');
@@ -233,7 +233,7 @@ function updateLockUI(){
     let m=Math.floor(curLeft/60), s=curLeft%60;
     let timeStr=m+":"+s.toString().padStart(2,'0');
     document.getElementById('countdown').innerText=`?? ${currentPair} ${currentTF} lock ${timeStr} lagi...`;
-    if(bigBox){ bigBox.style.display="block"; document.getElementById('lockTimeText').innerText=timeStr; document.getElementById('lockTFText').innerText=currentPair+" "+currentTF+" • TF lain tetep bisa jalan"; }
+    if(bigBox){ bigBox.style.display="block"; document.getElementById('lockTimeText').innerText=timeStr; document.getElementById('lockTFText').innerText=currentPair+" "+currentTF+" â€¢ TF lain tetep bisa jalan"; }
   } else {
     btn.disabled=false;
     btn.innerText=`?? GENERATE SIGNAL PEGASUS`;
