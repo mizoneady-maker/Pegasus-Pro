@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEGASUS AI PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1128;color:#fff;font-family:'Segoe UI',Arial,sans-serif}
+#lockScreen{position:fixed;inset:0;background:#0a1128;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockBox{width:100%;max-width:380px;background:#16203d;border:1px solid #d4af37;border-radius:18px;padding:32px 22px;text-align:center}
+.lockBox h1{font-size:28px;margin:0}
+.lockBox p{color:#aaa;margin:8px 0 18px}
+.lockBox input{width:100%;padding:16px;border-radius:12px;border:none;background:#000;color:#fff;text-align:center;font-size:18px;outline:none}
+.lockBox button{width:100%;margin-top:16px;padding:16px;border-radius:12px;border:none;background:#ffcc00;color:#000;font-weight:900;font-size:17px}
+#app{display:none;max-width:480px;margin:auto;padding:10px;padding-bottom:30px}
+/* BANNER PAKE GAMBAR LU - UDAH GAK ADA TULISAN NUMPUK LAGI */
+.banner{border:1px solid #d4af37;border-radius:16px;overflow:hidden;background:#000}
+.banner img{width:100%;display:block;height:auto;object-fit:cover}
+.topCard{background:#16203d;border-radius:16px;padding:14px;margin-top:10px}
+.topRow{display:flex;justify-content:space-between;align-items:center}
+.pairName{font-size:14px;color:#aaa}
+.priceBig{font-size:38px;font-weight:900;color:#ffcc00;line-height:1;text-align:right}
+.liveSmall{font-size:11px;color:#00ff88;text-align:right;margin-top:2px}
+.liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00ff88;margin-right:5px;vertical-align:middle;animation:kedipRealtime 1s infinite}
+@keyframes kedipRealtime{
+  0%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,0.7);transform:scale(1)}
+  50%{opacity:0.3;box-shadow:0 0 0 6px rgba(0,255,136,0);transform:scale(0.85)}
+  100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,0);transform:scale(1)}
+}
+.pairGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pairBtn{padding:13px;border:none;border-radius:10px;background:#22304f;color:#fff;font-weight:700;font-size:14px}
+.pairBtn.active{background:#ffcc00;color:#000}
+.tfGrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}
+.tfBtn{padding:11px;border:none;border-radius:10px;background:#22304f;color:#fff;font-weight:700}
+.tfBtn.active{background:#7a1a1a;color:#ff8888;border:1px solid #ff5555}
+.scoreRow{display:flex;gap:14px;align-items:center;margin-top:16px}
+.circle{width:110px;height:110px;min-width:110px;border-radius:50%;border:8px solid #ffcc00;background:#1a2340;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:none}
+.circle b{font-size:28px}.circle span{font-size:10px;letter-spacing:1px;color:#aaa}
+.gradeBig{font-size:32px;font-weight:900;color:#00ff88;line-height:1}
+.gradeSub{font-size:13px;color:#ddd;margin-top:6px}
+.signalBox{margin-top:14px;background:#4a1212;border:1px solid #ff5555;border-radius:14px;padding:16px;text-align:center;font-size:34px;font-weight:900;color:#ff5555;letter-spacing:1px}
+.signalBox.buy{background:#0d3a1e;border-color:#00ff88;color:#00ff88}
+.signalBox.wait{background:#2a2a2a;border-color:#555;color:#aaa;font-size:20px;padding:14px}
+.infoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.infoBox{background:#22304f;border-radius:12px;padding:12px;text-align:center}
+.infoBox span{font-size:11px;color:#aaa;display:block}.infoBox b{font-size:15px}
+.tpGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.tpBox{background:#22304f;border-radius:12px;padding:10px;text-align:center;border-top:3px solid #ffcc00}
+.tpBox span{font-size:11px;color:#aaa}.tpBox b{font-size:16px;display:block;margin:3px 0}.tpBox i{font-size:12px;color:#00ff88;font-style:normal}
+.genBtn{width:100%;margin-top:12px;padding:16px;border:none;border-radius:12px;background:#ffcc00;color:#000;font-weight:900;font-size:17px}
+.genBtn:disabled{background:#333;color:#888}
+.note{font-size:11px;color:#888;text-align:center;margin-top:8px}
+.trendMini{text-align:center;font-size:12px;font-weight:700;margin-top:10px;padding:8px;border-radius:10px;background:#1a2340}
+.emaRow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
+.emaBox{background:#1a2340;border-radius:10px;padding:8px;text-align:center;font-size:11px}
+.emaBox b{display:block;font-size:12px;margin-top:2px}
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="lockBox">
+    <h1>PEGASUS AI PRO</h1>
+    <p>Masukkan Password</p>
+    <input type="password" id="passInput" placeholder="Password...">
+    <button onclick="cekPass()">BUKA AKSES</button>
+    <div id="passErr" style="color:#ff5555;font-size:13px;margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- BANNER BARU - FOTO KUDA EMAS LU -->
+  <div class="banner">
+    <img src="banner.jpg" alt="PEGASUS AI PRO">
+  </div>
+
+  <div class="topCard">
+    <div class="topRow">
+      <div class="pairName"><span id="pairLabel">BTCUSD</span> ? <span id="tfLabel">H1</span></div>
+      <div>
+        <div class="priceBig" id="harga">--</div>
+        <div class="liveSmall"><span class="liveDot"></span><span id="liveTxt">REAL TIME ? COINGECKO</span></div>
+      </div>
+    </div>
+
+    <div class="pairGrid">
+      <button class="pairBtn" data-pair="XAU" onclick="setPair('XAU')">XAUUSD</button>
+      <button class="pairBtn" data-pair="EUR" onclick="setPair('EUR')">EURUSD</button>
+      <button class="pairBtn" data-pair="GBP" onclick="setPair('GBP')">GBPUSD</button>
+      <button class="pairBtn" data-pair="JPY" onclick="setPair('JPY')">USDJPY</button>
+      <button class="pairBtn active" data-pair="BTC" onclick="setPair('BTC')">BTCUSD</button>
+      <button class="pairBtn" data-pair="ETH" onclick="setPair('ETH')">ETHUSD</button>
+    </div>
+    <div class="tfGrid">
+      <button class="tfBtn" data-tf="M15" onclick="setTf('M15')">M15</button>
+      <button class="tfBtn" data-tf="M30" onclick="setTf('M30')">M30</button>
+      <button class="tfBtn active" data-tf="H1" onclick="setTf('H1')">H1</button>
+      <button class="tfBtn" data-tf="H4" onclick="setTf('H4')">H4</button>
+    </div>
+
+    <div class="scoreRow">
+      <div class="circle"><b id="skor">--%</b><span>CONFIDENCE</span></div>
+      <div>
+        <div class="gradeBig" id="grade">GRADE -</div>
+        <div class="gradeSub" id="gradeSub">Menunggu harga asli...</div>
+      </div>
+    </div>
+
+    <div class="trendMini" id="trendBox">TREN: MENUNGGU...</div>
+
+    <div class="emaRow">
+      <div class="emaBox">EMA 7<b id="emaVal">-</b></div>
+      <div class="emaBox">EMA 50<b id="ema50Val">-</b></div>
+      <div class="emaBox">EMA 200<b id="ema200Val">-</b></div>
+      <div class="emaBox">BB<b id="bbVal">-</b></div>
+    </div>
+
+    <div class="signalBox wait" id="signalBox">MENUNGGU...</div>
+
+    <div class="infoGrid">
+      <div class="infoBox"><span>ENTRY</span><b id="entryVal">-</b></div>
+      <div class="infoBox"><span>TP1 / TP2 / TP3</span><b id="tpAll">- / - / -</b></div>
+      <div class="infoBox"><span>STOP LOSS</span><b style="color:#ff5555" id="slVal">-</b></div>
+    </div>
+
+    <div class="tpGrid">
+      <div class="tpBox"><span>TP1 ? SECURE</span><b id="tp1Val">-</b><i id="tp1Pts">- pts</i></div>
+      <div class="tpBox"><span>TP2 ? MAIN</span><b id="tp2Val">-</b><i id="tp2Pts">- pts</i></div>
+      <div class="tpBox"><span>TP3 ? RUNNER</span><b id="tp3Val">-</b><i id="tp3Pts">- pts</i></div>
+    </div>
+
+    <button class="genBtn" id="generateBtn" disabled>TERKUNCI - BUTUH 90%</button>
+    <div class="note" id="lockNotif">Menunggu skor...</div>
+    <div class="note">Harga Real dari CoinGecko ? Update tiap 10 detik ? Klik Pair untuk ganti • <span id="srcTxt">Binance</span></div>
+  </div>
+</div>
+
+<script>
+const PASSWORD_BENAR="pegasus888";
+function cekPass(){
+  let v=document.getElementById('passInput').value;
+  if(v===PASSWORD_BENAR){document.getElementById('lockScreen').style.display='none';document.getElementById('app').style.display='block';fetchHarga().then(update);}
+  else{document.getElementById('passErr').innerText='Password salah!';document.getElementById('passInput').value='';}
+}
+document.getElementById('passInput').addEventListener('keydown',e=>{if(e.key==='Enter')cekPass();});
+let curPair='BTC', curTf='H1';
+let priceNow={BTC:0,ETH:0,XAU:3654,EUR:0,GBP:0,JPY:0};
+let hist={};
+let lockedSignal=null, lockedPair=null, hargaSudahReal=false;
+function ema(d,p){let k=2/(p+1),e=d[0];for(let i=1;i<d.length;i++)e=d[i]*k+e*(1-k);return e;}
+function boll(d){let s=d.slice(-20);let m=s.reduce((a,b)=>a+b,0)/s.length;let sd=Math.sqrt(s.reduce((a,b)=>a+Math.pow(b-m,2),0)/s.length);return{up:m+2*sd,low:m-2*sd,mid:m};}
+function getHist(pair){
+  if(!hist[pair]){let a=[],p=priceNow[pair]||3654;for(let i=200;i>0;i--)a.push(p*(1-(i*0.00005)));hist[pair]=a;}
+  return hist[pair];
+}
+function setPair(p){curPair=p;lockedSignal=null;lockedPair=null;document.querySelectorAll('.pairBtn').forEach(b=>b.classList.toggle('active',b.dataset.pair===p));document.getElementById('pairLabel').innerText=p+'USD';update();}
+function setTf(t){curTf=t;document.querySelectorAll('.tfBtn').forEach(b=>b.classList.toggle('active',b.dataset.tf===t));document.getElementById('tfLabel').innerText=t;update();}
+async function fetchHarga(){
+  let btcOk=false;
+  try{let r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT"]');let j=await r.json();j.forEach(x=>{if(x.symbol==='BTCUSDT'){priceNow.BTC=parseFloat(x.price);btcOk=true;}if(x.symbol==='ETHUSDT')priceNow.ETH=parseFloat(x.price);});if(btcOk)document.getElementById('srcTxt').innerText='Binance';}catch(e){}
+  if(!btcOk||!priceNow.BTC){try{let r2=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd');let j2=await r2.json();if(j2.bitcoin){priceNow.BTC=j2.bitcoin.usd;btcOk=true;document.getElementById('srcTxt').innerText='CoinGecko - Binance mati, pindah otomatis';}if(j2.ethereum)priceNow.ETH=j2.ethereum.usd;}catch(e){}}
+  if(!priceNow.BTC){try{let r3=await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD');let j3=await r3.json();if(j3.result&&j3.result.XXBTZUSD)priceNow.BTC=parseFloat(j3.result.XXBTZUSD.c[0]);if(j3.result&&j3.result.XETHZUSD)priceNow.ETH=parseFloat(j3.result.XETHZUSD.c[0]);document.getElementById('srcTxt').innerText='Kraken';}catch(e){}}
+  let goldOk=false;
+  try{let rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD');let jg=await rg.json();if(jg.items&&jg.items[0]){priceNow.XAU=jg.items[0].curr;goldOk=true;}}catch(e){}
+  if(!goldOk){try{let rg4=await fetch('https://api.gold-api.com/price/XAU');let jg4=await rg4.json();if(jg4.price){priceNow.XAU=jg4.price;goldOk=true;}}catch(e){}}
+  let fxOk=false;
+  try{let rf=await fetch('https://open.er-api.com/v6/latest/USD');let jf=await rf.json();if(jf.rates){if(jf.rates.EUR)priceNow.EUR=1/jf.rates.EUR;if(jf.rates.GBP)priceNow.GBP=1/jf.rates.GBP;if(jf.rates.JPY)priceNow.JPY=jf.rates.JPY;fxOk=true;}}catch(e){}
+  if(!fxOk){try{let rf2=await fetch('https://api.exchangerate-api.com/v4/latest/USD');let jf2=await rf2.json();if(jf2.rates){if(jf2.rates.EUR)priceNow.EUR=1/jf2.rates.EUR;if(jf2.rates.GBP)priceNow.GBP=1/jf2.rates.GBP;if(jf2.rates.JPY)priceNow.JPY=jf2.rates.JPY;fxOk=true;}}catch(e){}}
+  if(!fxOk){try{let rf3=await fetch('https://api.frankfurter.app/latest?from=USD');let jf3=await rf3.json();if(jf3.rates){if(jf3.rates.EUR)priceNow.EUR=1/jf3.rates.EUR;if(jf3.rates.GBP)priceNow.GBP=1/jf3.rates.GBP;if(jf3.rates.JPY)priceNow.JPY=jf3.rates.JPY;}}catch(e){}}
+  if(priceNow.BTC&&priceNow.XAU){hargaSudahReal=true;document.getElementById('liveTxt').innerText='REAL TIME ? '+document.getElementById('srcTxt').innerText.toUpperCase();}
+}
+function update(){
+  if(document.getElementById('app').style.display!=='block')return;
+  if(!hargaSudahReal){document.getElementById('lockNotif').innerText='Menunggu harga asli...';return;}
+  let pair=curPair, data=getHist(pair);
+  let isWeekend=new Date().getDay()===0||new Date().getDay()===6;
+  let isForexGold=['XAU','EUR','GBP','JPY'].includes(pair);
+  if(!(isWeekend&&isForexGold)){data.push(priceNow[pair]);if(data.length>250)data.shift();}
+  let price=priceNow[pair];
+  let ema7=ema(data,7), emaPrev=ema(data.slice(0,-1),7), ema50=ema(data,50), ema200=ema(data,200);
+  let bb=boll(data);
+  let sup=Math.min(...data.slice(-30)), res=Math.max(...data.slice(-30));
+  let trendBesar='SIDEWAYS', trendColor='#ffcc00';
+  if(price>ema50&&ema50>ema200){trendBesar='UPTREND BESAR - CARI BUY AJA';trendColor='#00ff88';}
+  else if(price<ema50&&ema50<ema200){trendBesar='DOWNTREND BESAR - CARI SELL AJA';trendColor='#ff5555';}
+  if(lockedSignal&&lockedPair===pair){
+    let tp=lockedSignal==='BUY'?res:sup, sl=lockedSignal==='BUY'?sup:res;
+    if((lockedSignal==='BUY'&&(price>=tp||price<=sl))||(lockedSignal==='SELL'&&(price<=tp||price>=sl))){lockedSignal=null;lockedPair=null;}
+  }
+  let isBuy;
+  if(lockedSignal&&lockedPair===pair) isBuy=lockedSignal==='BUY';
+  else{
+    if(trendBesar.includes('UPTREND')) isBuy=true;
+    else if(trendBesar.includes('DOWNTREND')) isBuy=false;
+    else isBuy=price>ema7;
+  }
+  let skor=0, alasan=[];
+  if(trendBesar.includes('UPTREND')&&isBuy){skor+=40;alasan.push('Tren besar naik');}
+  else if(trendBesar.includes('DOWNTREND')&&!isBuy){skor+=40;alasan.push('Tren besar turun');}
+  else{skor+=10;alasan.push('Tren sideways');}
+  if(isBuy&&price>ema7&&ema7>emaPrev){skor+=20;alasan.push('EMA7 naik');}
+  else if(!isBuy&&price<ema7&&ema7<emaPrev){skor+=20;alasan.push('EMA7 turun');}
+  else{skor+=5;alasan.push('EMA7 ragu');}
+  let dSup=Math.abs(price-sup)/price*100, dRes=Math.abs(price-res)/price*100;
+  if(dSup<0.4||dRes<0.4){skor+=20;alasan.push('Deket S/R');}
+  else if(dSup<1||dRes<1){skor+=12;alasan.push('Deket S/R');}
+  else{skor+=5;alasan.push('Jauh S/R');}
+  if(price<=bb.low*1.001){skor+=20;alasan.push('Mantul BB bawah');}
+  else if(price>=bb.up*0.999){skor+=20;alasan.push('Ketahan BB atas');}
+  else{skor+=10;alasan.push('BB tengah');}
+  skor=Math.max(60,Math.min(99,Math.round(skor)));
+  let grade=skor>=95?'GRADE A+':skor>=90?'GRADE A':skor>=85?'GRADE B':'GRADE C';
+  let gradeSub=skor>=90?'GAS! Pegasus deteksi confluence kuat.':'Tunggu confluence kuat dulu.';
+  let tpFull=isBuy?res:sup, slFull=isBuy?sup:res;
+  let jarak=Math.abs(tpFull-price);
+  let tp1=isBuy?price+jarak*0.4:price-jarak*0.4;
+  let tp2=isBuy?price+jarak*0.7:price-jarak*0.7;
+  let tp3=tpFull;
+  let fmt=(v)=> (pair==='EUR'||pair==='GBP')?v.toFixed(4):(pair==='JPY')?v.toFixed(2):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('harga').innerText=fmt(price);
+  document.getElementById('skor').innerText=skor+'%';
+  document.getElementById('grade').innerText=grade;
+  document.getElementById('gradeSub').innerText=gradeSub;
+  document.getElementById('trendBox').innerText='TREN: '+trendBesar+(lockedSignal?' • ?? DIKUNCI: '+lockedSignal:'');
+  document.getElementById('trendBox').style.color=trendColor;
+  document.getElementById('emaVal').innerText=fmt(ema7);
+  document.getElementById('ema50Val').innerText=fmt(ema50);
+  document.getElementById('ema200Val').innerText=fmt(ema200);
+  document.getElementById('bbVal').innerText=fmt(bb.up)+' / '+fmt(bb.low);
+  let sigBox=document.getElementById('signalBox');
+  let btn=document.getElementById('generateBtn'), notif=document.getElementById('lockNotif');
+  if(isWeekend&&isForexGold){
+    sigBox.className='signalBox wait';sigBox.innerText='MARKET LIBUR - HARGA TERAKHIR $'+fmt(price);
+    btn.disabled=true;btn.innerText='MARKET LIBUR - GANTI KE BTC / ETH';
+    notif.innerText='Market libur, harga diem di harga asli terakhir. Ganti ke BTC / ETH yang jalan 24 jam.';
+    document.getElementById('entryVal').innerText=fmt(price);
+  }else if(skor>=90){
+    sigBox.className='signalBox '+(isBuy?'buy':'');
+    sigBox.innerText=(isBuy?'BUY':'SELL')+(lockedSignal?' ??':'');
+    btn.disabled=false;btn.innerText='GENERATE SINYAL BARU';
+    notif.innerText='SKOR '+skor+'% - SIAP GENERATE ? ('+alasan.join(', ')+')';
+  }else{
+    sigBox.className='signalBox wait';sigBox.innerText='MENUNGGU 90% - SKOR '+skor+'%';
+    btn.disabled=true;btn.innerText='?? TERKUNCI - BUTUH 90%';
+    notif.innerText='SKOR '+skor+'% - BELUM BISA, TUNGGU 90% ?';
+  }
+  document.getElementById('entryVal').innerText=fmt(price);
+  document.getElementById('tpAll').innerText=fmt(tp1)+' / '+fmt(tp2)+' / '+fmt(tp3);
+  document.getElementById('slVal').innerText=fmt(slFull);
+  document.getElementById('tp1Val').innerText=fmt(tp1);
+  document.getElementById('tp2Val').innerText=fmt(tp2);
+  document.getElementById('tp3Val').innerText=fmt(tp3);
+  document.getElementById('tp1Pts').innerText=Math.abs(tp1-price).toFixed(2)+' pts';
+  document.getElementById('tp2Pts').innerText=Math.abs(tp2-price).toFixed(2)+' pts';
+  document.getElementById('tp3Pts').innerText=Math.abs(tp3-price).toFixed(2)+' pts';
+  btn.onclick=()=>{
+    if(skor<90) return;
+    lockedSignal=isBuy?'BUY':'SELL'; lockedPair=pair;
+    update();
+  };
+}
+setInterval(async()=>{await fetchHarga();update();},10000);
+</script>
+</body>
+</html>
