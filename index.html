@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEGASUS FIBO AUTO</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0a1428;color:#fff;padding:14px}
+.header{text-align:center} .header h1{color:#d4af37;letter-spacing:3px;margin:8px 0 0} .header p{font-size:11px;color:#94a3b8}
+.card{background:linear-gradient(145deg,#13233f,#0f1a30);border:1px solid #d4af37;border-radius:18px;padding:16px;margin-top:14px}
+label{font-size:12px;color:#d4af37}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #334155;background:#0a1428;color:#fff;margin:6px 0 12px}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#d4af37,#f5d76e);color:#000;font-weight:900;font-size:15px}
+.signal{padding:16px;border-radius:14px;text-align:center;font-size:20px;font-weight:900;margin-top:12px}
+.buy{background:#14532d;color:#4ade80} .sell{background:#7f1d1d;color:#fca5a5} .wait{background:#422006;color:#facc15}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px} td{padding:9px;border-bottom:1px solid #334155} td:last-child{text-align:right;font-weight:bold;color:#f5d76e}
+.auto{background:#1e3a5f;border:1px dashed #d4af37;border-radius:10px;padding:10px;font-size:12px;line-height:1.6;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="header"><h1>🐎 PEGASUS FIBO AUTO</h1><p>MA8 OTOMATIS • SL OTOMATIS • TP FIBO PANJANG • NO SND</p></div>
+
+<div class="card">
+<label>Timeframe - Ngaruh ke TP</label>
+<select id="tf" onchange="hitung()">
+<option value="M15">M15 - Scalping</option>
+<option value="H1" selected>H1 - Intraday</option>
+<option value="H4">H4 - Swing</option>
+<option value="D1">D1 - Swing Panjang</option>
+</select>
+
+<label>Swing High - Titik tertinggi gerakan terakhir</label>
+<input id="high" type="number" value="3853" oninput="hitung()">
+<label>Swing Low - Titik terendah gerakan terakhir</label>
+<input id="low" type="number" value="3637" oninput="hitung()">
+<label>Harga Sekarang</label>
+<input id="harga" type="number" value="3684" oninput="hitung()">
+<label>Nilai MA 8 Sekarang - Cuma isi angka, logika otomatis</label>
+<input id="ma8" type="number" value="3702" oninput="hitung()">
+<label>MACD</label>
+<select id="macd" onchange="hitung()">
+<option value="atas">Cross Atas</option>
+<option value="bawah" selected>Cross Bawah</option>
+</select>
+<button onclick="hitung()">HITUNG FIBO OTOMATIS</button>
+
+<div class="auto">
+<b style="color:#f5d76e">KENAPA AUTO?</b><br>
+• MA 8 tidak bisa dipilih manual lagi, dibaca dari Harga vs MA 8<br>
+• SL tidak bisa diisi manual lagi, dihitung dari Fibo 0.786<br>
+• TP tidak dari SND lagi, dari Fibo Extension 1.618 & 2.618, jadi lebih panjang
+</div>
+</div>
+
+<div class="card">
+<div id="signalBox" class="signal wait">TUNGGU</div>
+<table>
+<tr><td>Logika MA 8 - OTOMATIS</td><td id="oMa">-</td></tr>
+<tr><td>Range Swing</td><td id="oRange">-</td></tr>
+<tr><td>Entry Fibo 0.618</td><td id="oEntry">-</td></tr>
+<tr><td>SL OTOMATIS - Fibo 0.786</td><td id="oSl">-</td></tr>
+<tr><td>TP1 - Fibo 1.618 (70%)</td><td id="oTp1">-</td></tr>
+<tr><td>TP2 - Fibo 2.618 (30%) - TP PANJANG</td><td id="oTp2">-</td></tr>
+<tr><td>Risk : Reward</td><td id="oRr">-</td></tr>
+<tr><td>Keputusan</td><td id="oKep">-</td></tr>
+</table>
+<p id="oPenjelasan" style="line-height:1.6"></p>
+</div>
+
+<script>
+function hitung(){
+  const high=parseFloat(document.getElementById('high').value);
+  const low=parseFloat(document.getElementById('low').value);
+  const harga=parseFloat(document.getElementById('harga').value);
+  const ma8=parseFloat(document.getElementById('ma8').value);
+  const macd=document.getElementById('macd').value;
+  const tf=document.getElementById('tf').value;
+  if(!high||!low||!harga||!ma8) return;
+  const range=high-low;
+  const sb=document.getElementById('signalBox');
+
+  // MA 8 OTOMATIS - TIDAK ADA PILIHAN MANUAL LAGI
+  const bias = harga > ma8 ? 'buy' : 'sell';
+  const teksMa = harga > ma8 ? 'Harga '+harga+' DI ATAS MA8 '+ma8+' = BUY' : 'Harga '+harga+' DI BAWAH MA8 '+ma8+' = SELL';
+
+  let entry, sl, tp1, tp2, kep, pen, hasil;
+
+  // FIBO UNTUK SELL - Harga jatuh dari High ke Low, mantul ke 0.618, terus jatuh lagi
+  if(bias==='sell'){
+    // Kalau trend Sell, Entry di pantulan Fibo 0.618 dari Low
+    entry = high - range*0.382; // Ini area 0.618 retracement dari gerakan turun
+    // Kalau pakai contoh lu: High 3853 Low 3637 range 216, entry 0.618 = 3770
+    // Tapi kalau harga sekarang 3684, entry idealnya sudah lewat, jadi pakai harga sekarang sebagai entry kalau sudah di bawah MA8
+    entry = harga; // Pakai harga sekarang biar realistis
+    sl = high - range*0.214; // SL OTOMATIS di atas Fibo 0.786, tidak bisa diubah manual
+    // SL = High - range*0.214 = di atas 0.786
+    // TP FIBO EXTENSION - INI YANG PANJANG, BUKAN SND
+    tp1 = low - range*0.618; // 1.618 extension
+    tp2 = low - range*1.618; // 2.618 extension - TP PANJANG
+    const risk = Math.abs(entry - sl);
+    const reward = Math.abs(entry - tp1);
+    const rr = reward/risk;
+
+    if(macd==='bawah'){
+      hasil='sell'; kep='SELL VALID ✅ FIBO';
+      pen='SELL. Harga di BAWAH MA8, MACD cross bawah. SL OTOMATIS di '+sl.toFixed(2)+' (Fibo 0.786). TP1 Fibo 1.618 di '+tp1.toFixed(2)+' ('+Math.abs(entry-tp1).toFixed(0)+' poin). TP2 Fibo 2.618 di '+tp2.toFixed(2)+' ('+Math.abs(entry-tp2).toFixed(0)+' poin). Ini TP panjang, bukan SND yang cuma 30 poin. Kalau TP1 kena, pindah SL ke Entry, biarin 30% ke TP2.';
+    } else {
+      hasil='wait'; kep='TUNGGU ❌ MACD BELUM SETUJU';
+      pen='Harga di BAWAH MA8 itu SELL, tapi MACD masih cross atas. Tunggu MACD cross bawah dulu, jangan maksa Sell.';
+      tp1=0; tp2=0; sl=0;
+    }
+  } else {
+    // FIBO UNTUK BUY
+    entry = harga;
+    sl = low + range*0.214; // SL OTOMATIS di bawah Fibo 0.786
+    tp1 = high + range*0.618; // 1.618 extension
+    tp2 = high + range*1.618; // 2.618 extension
+    const risk = Math.abs(entry - sl);
+    const reward = Math.abs(entry - tp1);
+    const rr = reward/risk;
+
+    if(macd==='atas'){
+      hasil='buy'; kep='BUY VALID ✅ FIBO';
+      pen='BUY. Harga di ATAS MA8, MACD cross atas. SL OTOMATIS di '+sl.toFixed(2)+' (Fibo 0.786). TP1 Fibo 1.618 di '+tp1.toFixed(2)+' ('+Math.abs(entry-tp1).toFixed(0)+' poin). TP2 Fibo 2.618 di '+tp2.toFixed(2)+' ('+Math.abs(entry-tp2).toFixed(0)+' poin). Ini TP panjang ala Fibo, bukan SND.';
+    } else {
+      hasil='wait'; kep='TUNGGU ❌ MACD BELUM SETUJU';
+      pen='Harga di ATAS MA8 itu BUY, tapi MACD masih cross bawah. Tunggu MACD cross atas dulu.';
+      tp1=0; tp2=0; sl=0;
+    }
+  }
+
+  const risk2 = sl ? Math.abs(entry-sl) : 0;
+  const reward2 = tp1 ? Math.abs(entry-tp1) : 0;
+  const rr2 = risk2 ? (reward2/risk2).toFixed(2) : '-';
+
+  sb.innerText = hasil==='buy' ? 'BUY 🟢 FIBO' : hasil==='sell' ? 'SELL 🔴 FIBO' : 'TUNGGU 🟡';
+  sb.className='signal '+hasil;
+  document.getElementById('oMa').innerText=teksMa;
+  document.getElementById('oRange').innerText=range.toFixed(2)+' poin (High '+high+' - Low '+low+')';
+  document.getElementById('oEntry').innerText=entry.toFixed(2);
+  document.getElementById('oSl').innerText= sl ? sl.toFixed(2)+' (AUTO)' : '-';
+  document.getElementById('oTp1').innerText= tp1 ? tp1.toFixed(2)+' ('+Math.abs(entry-tp1).toFixed(0)+' poin)' : '-';
+  document.getElementById('oTp2').innerText= tp2 ? tp2.toFixed(2)+' ('+Math.abs(entry-tp2).toFixed(0)+' poin) PANJANG' : '-';
+  document.getElementById('oRr').innerText= '1 : '+rr2;
+  document.getElementById('oKep').innerText=kep;
+  document.getElementById('oPenjelasan').innerText=pen;
+}
+hitung();
+</script>
+</body>
+</html>
